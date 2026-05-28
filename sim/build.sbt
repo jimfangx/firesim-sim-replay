@@ -121,7 +121,12 @@ lazy val firesimRef = ProjectRef(file("."), "firesim")
 lazy val midas = (project in file("midas"))
   .dependsOn(rocketchip, targetutils, firesimLib)
   .settings(libraryDependencies ++= Seq(
-    "org.scalatestplus" %% "scalacheck-1-14" % "3.1.3.0" % "test"))
+    "org.scalatestplus" %% "scalacheck-1-14" % "3.1.3.0" % "test",
+    "com.typesafe.play" %% "play-json" % "2.9.2"))
+  .settings(
+    Compile / unmanagedSourceDirectories += baseDirectory.value / ".." / ".." / ".." / ".." / "tools" / "tapeout" / "src" / "main" / "scala",
+    Compile / unmanagedSourceDirectories += baseDirectory.value / ".." / "replay" / "src" / "main" / "scala"
+  )
   .settings(commonSettings)
 
 // Contains example targets, like the MIDAS examples, and FASED tests

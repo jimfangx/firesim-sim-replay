@@ -4,6 +4,7 @@ package firesim.configs
 import firrtl.options.Dependency
 import org.chipsalliance.cde.config.{Config, Parameters}
 import midas.TargetTransforms
+import replay.passes.ReplayTransform
 
 // Experimental: mixing this in will enable assertion synthesis
 class WithSynthAsserts
@@ -58,6 +59,19 @@ class WithAsyncResetReplacement
 class WithWiringTransform
     extends Config((_, _, up) => { case TargetTransforms =>
       Dependency[firrtl.passes.wiring.WiringTransform] +: up(TargetTransforms)
+    })
+
+// Replay inherits the strober-era defaults needed to elaborate the daisy-chain wrapper.
+class WithReplayDefaults
+    extends Config((_, _, _) => {
+      case replay.core.DaisyWidth    => 32
+      case replay.core.SRAMChainNum  => 1
+    })
+
+// Inserts hierarchical replay daisy chains and emits replay chain metadata JSON.
+class WithReplayTransform
+    extends Config((_, _, up) => { case TargetTransforms =>
+      up(TargetTransforms) :+ Dependency[ReplayTransform]
     })
 
 // ADDITIONAL HOST TRANSFORMATIONS
@@ -137,6 +151,57 @@ class BaseVitisConfig
         new WithWiringTransform ++
         new WithAsyncResetReplacement ++
         new midas.VitisConfig
+    )
+
+// Replay-enabled platform configs. These are opt-in and can be selected as
+// PLATFORM_CONFIG for any target design on the corresponding platform.
+class ReplayBaseF1Config
+    extends Config(
+      new WithReplayDefaults ++
+        new WithReplayTransform ++
+        new BaseF1Config
+    )
+
+class ReplayBaseXilinxAlveoU200Config
+    extends Config(
+      new WithReplayDefaults ++
+        new WithReplayTransform ++
+        new BaseXilinxAlveoU200Config
+    )
+
+class ReplayBaseXilinxAlveoU250Config
+    extends Config(
+      new WithReplayDefaults ++
+        new WithReplayTransform ++
+        new BaseXilinxAlveoU250Config
+    )
+
+class ReplayBaseXilinxAlveoU280Config
+    extends Config(
+      new WithReplayDefaults ++
+        new WithReplayTransform ++
+        new BaseXilinxAlveoU280Config
+    )
+
+class ReplayBaseNitefuryConfig
+    extends Config(
+      new WithReplayDefaults ++
+        new WithReplayTransform ++
+        new BaseNitefuryConfig
+    )
+
+class ReplayBaseXilinxVCU118Config
+    extends Config(
+      new WithReplayDefaults ++
+        new WithReplayTransform ++
+        new BaseXilinxVCU118Config
+    )
+
+class ReplayBaseVitisConfig
+    extends Config(
+      new WithReplayDefaults ++
+        new WithReplayTransform ++
+        new BaseVitisConfig
     )
 
 class NoConfig extends Config(Parameters.empty)
